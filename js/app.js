@@ -49,7 +49,7 @@ out+=back(editing?'home':sections().length?'section':'course')+'<h2>나만의 �
 if(home){
 const days=week().map(k=>a.minutes[k]||0),total=days.reduce((x,y)=>x+y,0)
 const card='<article class="profile">'+avatar(a,l)+'<div><span class="pill">Lv. '+l+'</span><h2>'+n+' XP</h2><div class="track"><div style="width:'+(l===5?100:100*(n-C.levels[l-1])/(C.levels[l]-C.levels[l-1]))+'%"></div></div><small>'+(l===5?'최고 레벨 달성!':'다음 레벨까지 '+(C.levels[l]-n)+' XP')+'</small></div></article>'
-if(p==='home')out+=card+'<div class="row">'+btn('캐릭터 꾸미기',()=>{editing=true;tab=0;show('avatar')},'small')+btn('수업 변경',go('school'),'small')+'</div><article><div class="row"><h2>이번 주 운동</h2><span style="text-align:right">'+total+' / 150분</span></div><div class="days">'+[...'월화수목금토일'].map((d,i)=>days[i]?'<span class="done">✓'+d+'</span>':'<span>'+d+'</span>').join('')+'</div></article>'
+if(p==='home')out+=card+'<div class="row">'+btn('캐릭터 꾸미기',()=>{editing=true;tab=0;show('avatar')},'small')+btn('수업 변경',go('course'),'small')+'</div><article><div class="row"><h2>이번 주 운동</h2><span style="text-align:right">'+total+' / 150분</span></div><div class="days">'+[...'월화수목금토일'].map((d,i)=>days[i]?'<span class="done">✓'+d+'</span>':'<span>'+d+'</span>').join('')+'</div></article>'
 if(p!=='badges'&&a.course==='운동과 다이어트')out+=btn('🍽️ 식사 · 운동 기록과 코칭  ›',go('health'),'mint')
 if(p!=='badges')out+='<h2>수업 도구</h2>'+menus(C.courses[a.course])
 else{
