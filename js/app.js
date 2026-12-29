@@ -48,6 +48,7 @@ if(home){
 const days=week().map(k=>a.minutes[k]||0),total=days.reduce((x,y)=>x+y,0)
 const card='<article class="profile">'+avatar(a,l)+'<div><span class="pill">Lv. '+l+'</span><h2>'+n+' XP</h2><div class="track"><div style="width:'+(l===5?100:100*(n-C.levels[l-1])/(C.levels[l]-C.levels[l-1]))+'%"></div></div><small>'+(l===5?'최고 레벨 달성!':'다음 레벨까지 '+(C.levels[l]-n)+' XP')+'</small></div></article>'
 if(p==='home')out+=card+'<div class="row">'+btn('캐릭터 꾸미기',()=>{editing=true;tab=0;show('avatar')},'small')+btn('수업 변경',go('school'),'small')+'</div><article><div class="row"><h2>이번 주 운동</h2><span style="text-align:right">'+total+' / 150분</span></div><div class="days">'+[...'월화수목금토일'].map((d,i)=>days[i]?'<span class="done">✓'+d+'</span>':'<span>'+d+'</span>').join('')+'</div></article>'
+if(p!=='badges'&&a.course==='운동과 다이어트')out+=btn('🍽️ 식사 · 운동 기록과 코칭  ›',go('health'),'mint')
 if(p!=='badges')out+='<h2>수업 도구</h2>'+menus(C.courses[a.course])
 else{
 let counts=C.rules.map((_,i)=>Object.values(a.events).filter(x=>x===i).length)
@@ -60,6 +61,16 @@ out+='<nav>'+['home','menu','badges'].map((q,i)=>btn(['홈','수업 도구','뱃
 if(p==='login')out+=back('start')+'<h1>교수자 강의실</h1><form id="login"><label>비밀번호<input type="password" autocomplete="current-password" required></label><button class="yellow">들어가기</button><p role="alert"></p></form>'
 if(p==='admin')out+='<h1>교수자 강의실</h1><article>수업 미리보기<select aria-label="교과목">'+Object.keys(C.courses).map(c=>'<option>'+c+'</option>').join('')+'</select>'+btn('학생 화면 그대로 보기',()=>{student=a;a={...fresh(),school:'K',course:main.querySelector('select').value};preview=true;show('home')},'yellow')+'</article><h2>전체 메뉴</h2>'+menus(C.menus.map((_,i)=>i))+btn('교수자 로그아웃',()=>{teacher=false;show('start')})
 main.innerHTML=out
+if(p==="health"){
+ main.insertAdjacentHTML('beforeend','<p>일지를 준비하고 있어요…</p>')
+ if(typeof health==='function'&&typeof foods!=='undefined'&&typeof recognize==='function')health()
+ else Promise.all(['db','photo','health'].map(k=>new Promise((resolve,reject)=>{
+ const script=document.createElement('script')
+ script.src='./js/'+k+'.js'
+ script.onload=resolve;script.onerror=reject
+ document.head.append(script)
+ }))).then(()=>{if(page==='health')health()}).catch(()=>{if(page==='health')main.innerHTML='<p>일지를 열 수 없습니다. 연결을 확인하고 새로고침해 주세요.</p>'+back('home')})
+}
 if(p==='login')main.querySelector('form').onsubmit=async e=>{
 e.preventDefault();const form=e.target,pass=form.querySelector('input').value
 let valid=lock&&await verifyValue(pass,lock.salt)===lock.value
