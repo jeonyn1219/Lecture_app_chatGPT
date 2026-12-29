@@ -1,4 +1,4 @@
-const prefix='lecture-'+self.registration.scope+'-', version=prefix+'0.2.0'
+const prefix='lecture-'+self.registration.scope+'-', version=prefix+'0.2.2'
 const assets=['./','./index.html','./manifest.webmanifest','./Jua.ttf','./style.css',...['app','health','photo','db','config','avatar','key'].map(k=>'./js/'+k+'.js'),...['G.webp','K.webp','N.webp','H.webp','192.png','512.png','apple.png','mask.png','class.png','og.png'].map(k=>'./img/'+k)]
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(version)

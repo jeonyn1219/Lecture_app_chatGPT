@@ -3,6 +3,8 @@ const main=document.querySelector('main'),modal=document.querySelector('dialog')
 const fresh=()=>({school:'G',term:0,course:'운동생리학',section:'',gender:0,skin:0,eye:0,mouth:0,hair:0,color:0,events:{},minutes:{}})
 let a=fresh(),teacher=false,preview=false,tab=0,page='start',editing=false
 try{Object.assign(a,JSON.parse(localStorage.getItem(key)))}catch{}
+const hairNames=[['짧은 머리','가르마','댄디컷','컬펌'],['단발','긴 머리','양갈래','웨이브']]
+if(!hairNames[a.gender]?.[a.hair])a.hair=a.gender
 const save=()=>{if(!preview)try{localStorage.setItem(key,JSON.stringify(a))}catch{alert('기기 저장 공간을 확인해 주세요.')}}
 const date=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
 function week(){
@@ -41,8 +43,8 @@ if(p==='term')out+=back('school')+'<h1>학기를 선택해요</h1>'+C.terms.map(
 if(p==='course')out+=back('term')+'<h1>어떤 수업을 들을까요?</h1>'+Object.keys(groups()||C.courses).map((c,i)=>btn(c+'　›',()=>{a.course=c;a.section='';editing=false;tab=0;show(sections().length?'section':'avatar')},['mint','pink','violet','yellow',''][i])).join('')
 if(p==='section')out+=back('course')+'<h1>분반 선택</h1>'+sections().map(s=>btn(s,()=>{a.section=s;show('avatar')})).join('')
 if(p==='avatar'){
-const fields=[[['성별','gender','남성','여성'],['피부','skin','밝은 톤','중간 톤','짙은 톤']],[['눈','eye','반짝눈','웃는 눈','동그란 눈'],['입','mouth','미소','활짝','오!']],[['스타일','hair','짧은 머리','긴 머리','양갈래','곱슬'],['색','color','흑갈색','갈색']]]
-out+=back(editing?'home':sections().length?'section':'course')+'<h2>나만의 캐릭터</h2>'+avatar(a,l)+'<div class="row">'+['기본','얼굴','헤어'].map((t,i)=>btn(t,()=>{tab=i;show(p)},tab===i?'on':'')).join('')+'</div><article>'+fields[tab].map(([label,k,...opts])=>label+'<div class="row">'+opts.map((x,i)=>btn(x,()=>{a[k]=i;if(k==='gender')a.hair=i;show(p)},'small '+(a[k]===i?'mint':''))).join('')+'</div>').join('')+'</article>'+btn(editing?'저장하기':'강의실 입장 →',()=>{save();show('home')},'yellow')
+const fields=[[['성별','gender','남성','여성'],['피부','skin','밝은 톤','중간 톤','짙은 톤']],[['눈','eye','반짝눈','웃는 눈','동그란 눈'],['입','mouth','미소','활짝','오!']],[['스타일','hair',...hairNames[a.gender]],['색','color','흑갈색','갈색']]]
+out+=back(editing?'home':sections().length?'section':'course')+'<h2>나만의 캐릭터</h2>'+avatar(a,l)+'<div class="row">'+['기본','얼굴','헤어'].map((t,i)=>btn(t,()=>{tab=i;show(p)},tab===i?'on':'')).join('')+'</div><article>'+fields[tab].map(([label,k,...opts])=>label+'<div class="row">'+opts.map((x,i)=>btn(x,()=>{if(k==='gender'&&a.gender!==i){a.styles??={};a.styles[a.gender]=a.hair;a.hair=a.styles[i]??i}a[k]=i;show(p)},'small '+(a[k]===i?'mint':''))).join('')+'</div>').join('')+'</article>'+btn(editing?'저장하기':'강의실 입장 →',()=>{save();show('home')},'yellow')
 }
 if(home){
 const days=week().map(k=>a.minutes[k]||0),total=days.reduce((x,y)=>x+y,0)
