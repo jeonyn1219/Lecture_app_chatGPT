@@ -1,13 +1,13 @@
 function health(){
  const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
  const iso=d=>date(d).split('-').map(v=>v.padStart(2,'0')).join('-')
- let day=iso(new Date()),section=0,cart=[],url,token=0
+ let day=iso(new Date()),section=journalTab,cart=[],url,token=0
  const book=a.health??={days:{},mode:0,rest:''}
  const tabs=['식사','운동','코치','추이']
  const sum=(arr,k)=>arr.reduce((v,x)=>v+(x[k]||0),0)
  const round=Math.round,fmt=x=>x==null?'—':round(x).toLocaleString('ko')
  function stats(d){
- const items=d?.items||[],e=sum(items,'k'),ex=sum(items,'cal'),active=d?.watch!==''&&d?.watch!=null?+d.watch:d?.life!==''&&d?.life!=null?+d.life+ex:null
+ const items=d?.items||[],e=sum(items,'k'),ex=sum(items,'cal'),active=d?.watch!==''&&d?.watch!=null?+d.watch:d?.life!==''&&d?.life!=null&&!items.some(x=>x.minutes&&x.cal==null)?+d.life+ex:null
  const rest=d?.rest||book.rest
  const out=rest&&active!=null&&items.some(x=>x.k!=null)?+rest+active+.1*e:null
  return {e,ex,out,bal:out==null?null:e-out}
@@ -18,22 +18,24 @@ function health(){
  const d=book.days[day]??={items:[]},items=d.items,{e,ex,out,bal}=stats(d)
  const number=(id,label,value='',min=0)=>`<label>${label}<input id="${id}" type="number" min="${min}" step="any" value="${value}" inputmode="decimal"></label>`
  const metrics=(labels,vals)=>'<div class="metrics">'+labels.map((l,i)=>'<div>'+l+'<b>'+fmt(vals[i])+'</b></div>').join('')+'</div>'
- const entries=arr=>arr.map((x,i)=>`<div class="entry"><span>${esc(x.name)}<br><small>${esc(x.info)} · ${fmt(x.k??x.cal)} kcal</small></span><button data-del="${i}">삭제</button></div>`).join('')
- const leave=main.querySelector('[data-i]');main.innerHTML=`<div id="well"><button id="exit" class="back">‹ 강의실</button><h1>나의 에너지 일지</h1><div class="row"><span>운동과 다이어트</span><input aria-label="기록 날짜" id="day" type="date" value="${day}" max="${iso(new Date())}"></div>
+ const entries=arr=>arr.map((x,i)=>`<div class="entry"><span>${esc(x.name)}<br><small>${esc(x.info)} · ${x.minutes&&x.cal==null?'열량 미입력':fmt(x.k??x.cal)+' kcal'}</small></span><button data-del="${i}">삭제</button></div>`).join('')
+ const leave=main.querySelector('[data-i]');main.innerHTML=`<div id="well"><button id="exit" class="back">‹ 이전</button><h1>나의 에너지 일지</h1><div class="row"><span>${esc(a.course)}</span><input aria-label="기록 날짜" id="day" type="date" value="${day}" max="${iso(new Date())}"></div>
  <article>${metrics(['섭취','예상 소비','차이'],[items.some(x=>x.k!=null)?e:null,out,bal])}<p>${bal==null?'식사와 운동 탭의 소비량 정보를 채워 주세요.':round(bal)===0?'기록상 섭취와 소비가 비슷해요.':'기록상 '+fmt(Math.abs(bal))+' kcal만큼 '+(bal>0?'섭취량':'소비량')+'이 더 많아요.'}</p><small>단위 kcal · 하루 전체를 기록한 뒤 비교하세요.</small></article>
  <div class="row">${tabs.map((t,i)=>'<button data-tab="'+i+'" class="'+(section===i?'on':'')+'">'+t+'</button>').join('')}</div><div id="pane"></div>
  <article><h2>이날의 기록</h2>${entries(items)||'아직 저장된 기록이 없어요.'}
  ${items.some(x=>x.mac)?'<p>영양정보가 있는 항목 합계 (g)</p>'+metrics(['탄수화물','단백질','지방'],[2,0,1].map(j=>items.some(x=>x.mac?.[j]!=null)?sum(items.map(x=>x.mac||[]),j):null)):''}
  <small>직접 입력한 열량과 누락된 영양소는 영양 합계에서 제외합니다.</small></article>
- <details><summary>계산 근거와 개인정보</summary><p>예상 소비 = 안정 시 대사량 + 활동량 + 섭취량 × 0.1. 혼합식의 식이성 열발생은 개인과 식단에 따라 달라집니다. 차이 = 섭취 − 소비.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/">Hall & Guo (2017)</a> · <a href="https://fdc.nal.usda.gov/">USDA SR Legacy (2018)</a><p>식품의약품안전처 통합식품영양성분정보(음식) · 2026-11-25 기준. 사진은 저장하지 않습니다. 기록은 이 브라우저에만 남아 같은 기기 사용자가 볼 수 있습니다. 공용 기기에서는 사용하지 마세요.</p><button id="clear">에너지 일지 전체 삭제</button></details></div>`
+ <details><summary>계산 근거와 개인정보</summary><p>예상 소비 = 안정 시 대사량 + 활동량 + 섭취량 × 0.1. 혼합식의 식이성 열발생은 개인과 식단에 따라 달라집니다. 차이 = 섭취 − 소비.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/">Hall & Guo (2017)</a> · <a href="https://fdc.nal.usda.gov/">USDA SR Legacy (2018)</a><p>식품의약품안전처 통합식품영양성분정보(음식) · 2026-11-25 기준. 사진은 저장하지 않습니다. 기록은 계정 서버에 저장되며 교수자가 조회할 수 있습니다.</p><button id="clear">에너지 일지 전체 삭제</button></details></div>`
  const pane=$('pane'),well=$('well');if(preview&&leave?.dataset.i!=null)main.prepend(leave)
  function commit(){
  const id=day.split('-').map(Number).join('-')
  a.minutes[id]=sum(items,'minutes')
+ if(day===iso(new Date())&&a.minutes[id])credit(0)
+ if(week().reduce((n,k)=>n+(a.minutes[k]||0),0)>=150)credit(1)
  save();render()
  }
  $('clear').onclick=()=>{if(confirm('모든 날짜의 에너지 일지와 연결된 운동 시간을 삭제할까요?')){for(const k of Object.keys(book.days))delete a.minutes[k.split('-').map(Number).join('-')];delete a.health;cleanup();save();health()}}
- $('exit').onclick=()=>{if(cart.length&&!confirm('저장 전 음식을 버릴까요?'))return;cleanup();show('home')}
+ $('exit').onclick=()=>{if(cart.length&&!confirm('저장 전 음식을 버릴까요?'))return;cleanup();show(journalFrom)}
  $('day').onchange=function(){if(this.value&&this.checkValidity()&&(!cart.length||confirm('저장 전 음식을 버리고 날짜를 바꿀까요?'))){day=this.value;cart=[]}render()}
  well.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{section=+b.dataset.tab;render()})
  well.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('이 기록을 삭제할까요?')){items.splice(+b.dataset.del,1);commit()}})
@@ -47,7 +49,7 @@ function health(){
  <form id="food"></form></article>
  <article id="basket"><h2>저장 전 확인 · ${cart.length}개</h2>${entries(cart)}<p>합계 ${fmt(sum(cart,'k'))} kcal</p><button id="more">＋ 다른 음식 검색</button><select aria-label="식사 구분" id="meal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option><option>음료</option></select><button class="mint" id="finish" ${cart.length?'':'disabled'}>확인하고 식사 저장</button></article>`
  $('basket').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);render()})
- $('finish').onclick=()=>{items.push(...cart.map(x=>({...x,info:$('meal').value+' · '+x.info})));cart=[];commit();scrollTo(0,0)}
+ $('finish').onclick=()=>{items.push(...cart.map(x=>({...x,info:$('meal').value+' · '+x.info})));cart=[];credit(2);commit();scrollTo(0,0)}
  function edit(row,name=''){
  const unit=row?.[11]||'g', source=row?.[11]?'식약처 ':'FDC '; const form=$('food');$('find').hidden=true
  form.innerHTML=(row?'<p>'+esc(row[0]||row[1])+'</p><small>'+esc(row[1])+' · '+source+esc(String(row[2]))+' · 100'+unit+'당 '+row[3]+' kcal'+'</small>'+number('amount','제공량 ('+unit+')',100,.1):'<label>음식명<input id="name" maxlength="90" required value="'+esc(name)+'"></label>'+number('amount','제공량 전체 열량 (kcal)'))+`<label>먹은 비율 (%)<input type="number" min="1" max="100" value="100" id="percent" required></label><div class="row">${[25,50,75,100].map(n=>'<button type="button">'+n+'%</button>').join('')}</div><p id="result"></p><button class="yellow">확인 목록에 추가</button>`
@@ -99,11 +101,13 @@ function health(){
  }
  }
  if(section===1){
- pane.innerHTML=`<article><h2>하루 소비량 설정</h2><form id="base">${number('rest','안정 시 대사량 (kcal/일)',d.rest||book.rest,1)}<small>측정 결과지의 추정값 등을 입력하세요. 새 날짜의 기본값으로도 사용됩니다.</small>${number('life','운동 외 일상 활동 (kcal)',d.life??'')}${number('watch','또는 워치의 총 활동 열량 (kcal)',d.watch??'')}<small>워치 값에는 운동을 포함하고 안정 시 대사량은 제외하세요. 워치 입력 시 일상 활동과 운동 열량은 별도로 더하지 않습니다. 0도 입력할 수 있어요.</small><button class="mint">소비량 설정 저장</button></form></article>
- <article><h2>운동 추가 · ${fmt(ex)} kcal</h2><form id="move"><label>운동명<input required id="sport" list="sports" placeholder="걷기, 수영 등"></label><datalist id="sports">${'걷기 달리기 수영 자전거 등산 요가 필라테스 근력운동 축구 농구 테니스 배드민턴'.split(' ').map(s=>'<option>'+s+'</option>').join('')}</datalist>${number('minutes','운동 시간 (분)','',1)}${number('cal','운동으로 추가 소비한 열량 (kcal)')}<button class="yellow">운동 기록 저장</button></form></article>`
- $('rest').required=$('minutes').required=$('cal').required=true
+ pane.innerHTML=`<article><h2>이번 주 운동 · ${fmt(week().reduce((n,k)=>n+(a.minutes[k]||0),0))}분</h2><p>운동 시간은 홈에 자동 반영됩니다.</p></article><article><h2>하루 소비량 설정</h2><form id="base">${number('rest','안정 시 대사량 (kcal/일)',d.rest||book.rest,1)}<small>측정 결과지의 추정값 등을 입력하세요. 새 날짜의 기본값으로도 사용됩니다.</small>${number('life','운동 외 일상 활동 (kcal)',d.life??'')}${number('watch','또는 워치의 총 활동 열량 (kcal)',d.watch??'')}<small>워치 값에는 운동을 포함하고 안정 시 대사량은 제외하세요. 워치 입력 시 일상 활동과 운동 열량은 별도로 더하지 않습니다. 0도 입력할 수 있어요.</small><button class="mint">소비량 설정 저장</button></form></article>
+ <article><h2>열량을 입력한 운동 합계 · ${fmt(ex)} kcal</h2><form id="move">${metPicker()}<label>운동명<input required id="sport" list="sports" placeholder="걷기, 수영 등"></label><datalist id="sports">${'걷기 달리기 수영 자전거 등산 요가 필라테스 근력운동 축구 농구 테니스 배드민턴'.split(' ').map(s=>'<option>'+s+'</option>').join('')}</datalist>${number('minutes','운동 시간 (분)','',1)}${number('cal','운동으로 추가 소비한 열량 (kcal)')}<small>시간만 기록하려면 열량은 비워 두세요. 열량을 추정하려면 체중과 MET를 입력하세요. (MET − 1) × 3.5 × 체중 × 분 ÷ 200으로 추정합니다.</small><div class="row">${number("mass","체중 (kg)","",1)}${number("mets","강도 (MET)","",1)}</div><button class="yellow">운동 기록 저장</button></form></article>`
+ $('rest').required=$('minutes').required=true
+ pickMet($('mets'),$('sport'))
  $('base').onsubmit=ev=>{ev.preventDefault();book.rest=d.rest=+$('rest').value;d.life=$('life').value;d.watch=$('watch').value;commit()}
- $('move').onsubmit=ev=>{ev.preventDefault();items.push({name:$('sport').value,info:$('minutes').value+'분',minutes:+$('minutes').value,cal:+$('cal').value});commit()}
+ $('move').oninput=e=>{if(['mass','mets'].includes(e.target.id)||e.target.id==='minutes'&&($('mass').value||$('mets').value))$('cal').value=+$('mass').value>0&&+$('mets').value>=1&&+$('minutes').value>0?Math.round(($('mets').value-1)*3.5*$('mass').value*$('minutes').value/200):''}
+ $('move').onsubmit=ev=>{ev.preventDefault();if(!$('sport').value.trim())return;items.push({name:$('sport').value,info:$('minutes').value+'분',minutes:+$('minutes').value,cal:$('cal').value===''?null:+$('cal').value});commit()}
  }
  if(section===2){
  const m=book.mode,meals=items.filter(x=>x.k!=null),mins=sum(items,'minutes')

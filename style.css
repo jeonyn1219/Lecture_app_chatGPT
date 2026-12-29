@@ -42,3 +42,10 @@ dialog{width:min(340px,88%);text-align:center;animation:pop .4s}dialog::backdrop
 #well article{padding:14px}
 #well [hidden]{display:none}#well .note{padding:12px;background:#fff4ca;border-radius:14px}
 #well progress{accent-color:#158b76;width:100%}
+
+#sync{position:sticky;top:0;z-index:5;text-align:center;background:#e2fbf0;padding:6px;font-size:14px}
+#roster details{padding:12px 0;border-top:1px solid #ddd}
+#roster summary{cursor:pointer}
+#roster pre{white-space:pre-wrap;font:14px/1.5 sans-serif}
+#roster,.profile h2{overflow-wrap:anywhere}
+.profile>div{min-width:0}
