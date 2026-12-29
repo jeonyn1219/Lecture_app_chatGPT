@@ -19,9 +19,9 @@ const fringe=(female?[
 ])[a.hair]
 return `<svg class="avatar" viewBox="0 0 200 230" stroke="${ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="${s}" aria-label="나의 캐릭터">
 <ellipse cx="100" cy="216" rx="60" ry="8" stroke="none" fill="#23264a19"/>
-${female&&backHair?`<path fill="${h}" d="${backHair}"/>`:''}
+${female&&backHair?`<path stroke="none" fill="${h}" d="${backHair}"/>`:''}
 ${[0,1].map(i=>`<g transform="${i?'translate(200) scale(-1 1)':''}">
-${female&&a.hair===2?`<circle cx="36" cy="40" r="24" fill="${h}"/>`:''}
+${female&&a.hair===2?`<circle cx="36" cy="40" r="24" stroke="none" fill="${h}"/>`:''}
 <path d="M100 170H72L74 207H95L100 188" fill="#535582"/>
 <rect x="66" y="199" width="31" height="17" rx="8" fill="${l>=3?'#FFC93C':'white'}"/>
 ${l>=3?'<path d="M67 211h28M77 203h6" stroke="white"/>':''}
@@ -34,7 +34,7 @@ ${l>=4?'<rect x="135" y="154" width="20" height="14" rx="5" fill="#2EC4A0"/>':''
 <text x="114" y="158" font-size="21" fill="white" stroke="none">${g}</text>
 ${l>=5?'<path d="M80 120L100 154L120 120" stroke="#ff6f59" stroke-width="7" fill="none"/><circle cx="100" cy="157" r="12" fill="#FFC93C"/>':''}
 <rect x="34" y="22" width="132" height="106" rx="51"/>
-<path d="${fringe}" fill="${h}"/>
+<path d="${fringe}"${female?' stroke="none"':''} fill="${h}"/>
 ${l>=2?`<path d="M34 58Q100 41 166 58V71Q100 56 34 71Z" fill="${c}"/>`:''}
 ${[70,130].map(x=>`<g transform="translate(${x} 85)"><ellipse cy="14" rx="11" ry="5" fill="#f88" stroke="none"/>${['<ellipse rx="5" ry="8" fill="'+ink+'"/><circle cy="-3" r="2" fill="white" stroke="none"/>','<path d="M-7 1Q0 -11 7 1" fill="none"/>','<circle r="5" fill="'+ink+'"/>'][a.eye]}</g>`).join('')}
 ${['<path d="M91 101Q100 111 109 101" fill="none"/>','<path d="M90 100H110Q100 122 90 100" fill="#ff9595"/>','<circle cx="100" cy="104" r="5" fill="#ff9595"/>'][a.mouth]}</svg>`

@@ -1,10 +1,10 @@
-# 나의 강의실 v0.2.2
+# 나의 강의실 v0.2.3
 1. GitHub Desktop에서 Lecture_app_chatGPT 를 선택하고 Show in Explorer를 누릅니다.
 2. ZIP을 별도 폴더에 풀고 index.html과 같은 위치의 모든 파일과 폴더를 저장소 안에 복사합니다. 기존 .git 폴더는 그대로 둡니다.
 3. 저장소의 setup.html을 PC에서 더블클릭합니다. Edge 또는 Chrome에서 열고 미리 채워진 사용자 이름과 저장소 이름을 확인합니다.
 4. 다른 사이트에서 쓰지 않는 12자 이상의 긴 교수자 비밀번호를 두 번 입력하고 내려받기를 누릅니다. 다운로드 폴더의 새 index.html을 저장소에 복사해 기존 index.html을 바꿉니다. 이름에 (1)이 붙었다면 index.html로 바꿉니다. 비밀번호를 바꿀 때도 같은 과정을 반복합니다.
 5. 저장소의 index.html을 열어 교수자 입장을 확인합니다. 비밀번호와 개인 자료를 저장소에 넣지 마세요. 공개된 파일의 확인값을 이용한 화면 잠금은 서버 인증과 달리 우회할 수 있습니다. 민감한 자료를 보호하는 용도로 쓰지 마세요.
-6. GitHub Desktop에서 Summary에 나의 강의실 v0.2.2 을 쓰고 Commit to main, Push origin 순으로 누릅니다.
+6. GitHub Desktop에서 Summary에 나의 강의실 v0.2.3 을 쓰고 Commit to main, Push origin 순으로 누릅니다.
 7. 배포 주소 https://jeonyn1219.github.io/Lecture_app_chatGPT/ 를 확인합니다. 첫 배포에서 열리지 않으면 GitHub 저장소 Settings → Pages → Deploy from a branch → main → /(root) → Save 설정을 확인합니다.
 8. QR.png는 위 주소로 연결됩니다. 학생에게 배포 전에 대학별 로고 사용 규정을 확인하세요.
 9. 휴대폰으로 배포 주소를 열고 iPhone Safari 공유 메뉴에서 홈 화면에 추가, 안드로이드 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택합니다. PC에서는 지원 브라우저 주소창의 설치 버튼을 사용합니다. 설치와 오프라인 저장은 HTTPS 주소에서 이용하세요.
