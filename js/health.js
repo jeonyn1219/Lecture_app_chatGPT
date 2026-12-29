@@ -25,7 +25,7 @@ function health(){
  <article><h2>이날의 기록</h2>${entries(items)||'아직 저장된 기록이 없어요.'}
  ${items.some(x=>x.mac)?'<p>영양정보가 있는 항목 합계 (g)</p>'+metrics(['탄수화물','단백질','지방'],[2,0,1].map(j=>items.some(x=>x.mac?.[j]!=null)?sum(items.map(x=>x.mac||[]),j):null)):''}
  <small>직접 입력한 열량과 누락된 영양소는 영양 합계에서 제외합니다.</small></article>
- <details><summary>계산 근거와 개인정보</summary><p>예상 소비 = 안정 시 대사량 + 활동량 + 섭취량 × 0.1. 혼합식의 식이성 열발생은 개인과 식단에 따라 달라집니다. 차이 = 섭취 − 소비.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/">Hall & Guo (2017)</a> · <a href="https://fdc.nal.usda.gov/">USDA SR Legacy (2018)</a><p>사진은 저장하지 않습니다. 기록은 이 브라우저에만 남아 같은 기기 사용자가 볼 수 있습니다. 공용 기기에서는 사용하지 마세요.</p><button id="clear">에너지 일지 전체 삭제</button></details></div>`
+ <details><summary>계산 근거와 개인정보</summary><p>예상 소비 = 안정 시 대사량 + 활동량 + 섭취량 × 0.1. 혼합식의 식이성 열발생은 개인과 식단에 따라 달라집니다. 차이 = 섭취 − 소비.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5568065/">Hall & Guo (2017)</a> · <a href="https://fdc.nal.usda.gov/">USDA SR Legacy (2018)</a><p>식품의약품안전처 통합식품영양성분정보(음식) · 2026-11-25 기준. 사진은 저장하지 않습니다. 기록은 이 브라우저에만 남아 같은 기기 사용자가 볼 수 있습니다. 공용 기기에서는 사용하지 마세요.</p><button id="clear">에너지 일지 전체 삭제</button></details></div>`
  const pane=$('pane'),well=$('well');if(preview&&leave?.dataset.i!=null)main.prepend(leave)
  function commit(){
  const id=day.split('-').map(Number).join('-')
@@ -43,22 +43,22 @@ function health(){
  <input type="file" hidden accept="image/*" capture="environment" id="take"><input type="file" hidden accept="image/*" id="pick">
  <img hidden id="pic" alt="선택한 음식"><div id="status" role="status"></div>
  <button class="yellow" id="search">🔍 음식 검색하기</button><button id="manual">칼로리 직접 입력</button>
- <div id="find" hidden><input type="search" id="q" aria-label="음식명" placeholder="쌀밥, 계란, 피자, chicken"><small>USDA 7,793건 · 일부 한글명, 나머지 영어 검색 · 100g 기준</small><div id="hits"></div></div>
+ <div id="find" hidden><input type="search" id="q" aria-label="음식명" placeholder="쌀밥, 계란, 피자, chicken"><small>식약처 19,669건 · USDA 7,793건 · 음식명 또는 업체명 검색</small><div id="hits"></div></div>
  <form id="food"></form></article>
  <article id="basket"><h2>저장 전 확인 · ${cart.length}개</h2>${entries(cart)}<p>합계 ${fmt(sum(cart,'k'))} kcal</p><button id="more">＋ 다른 음식 검색</button><select aria-label="식사 구분" id="meal"><option>아침</option><option>점심</option><option>저녁</option><option>간식</option><option>음료</option></select><button class="mint" id="finish" ${cart.length?'':'disabled'}>확인하고 식사 저장</button></article>`
  $('basket').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);render()})
  $('finish').onclick=()=>{items.push(...cart.map(x=>({...x,info:$('meal').value+' · '+x.info})));cart=[];commit();scrollTo(0,0)}
  function edit(row,name=''){
- const form=$('food');$('find').hidden=true
- form.innerHTML=(row?'<p>'+esc(row[0]||row[1])+'</p><small>'+esc(row[1])+' · FDC '+row[2]+'</small>'+number('amount','제공량 (g)',100,.1):'<label>음식명<input id="name" maxlength="90" required value="'+esc(name)+'"></label>'+number('amount','제공량 전체 열량 (kcal)'))+`<label>먹은 비율 (%)<input type="number" min="1" max="100" value="100" id="percent" required></label><div class="row">${[25,50,75,100].map(n=>'<button type="button">'+n+'%</button>').join('')}</div><p id="result"></p><button class="yellow">확인 목록에 추가</button>`
+ const unit=row?.[11]||'g', source=row?.[11]?'식약처 ':'FDC '; const form=$('food');$('find').hidden=true
+ form.innerHTML=(row?'<p>'+esc(row[0]||row[1])+'</p><small>'+esc(row[1])+' · '+source+esc(String(row[2]))+' · 100'+unit+'당 '+row[3]+' kcal'+'</small>'+number('amount','제공량 ('+unit+')',100,.1):'<label>음식명<input id="name" maxlength="90" required value="'+esc(name)+'"></label>'+number('amount','제공량 전체 열량 (kcal)'))+`<label>먹은 비율 (%)<input type="number" min="1" max="100" value="100" id="percent" required></label><div class="row">${[25,50,75,100].map(n=>'<button type="button">'+n+'%</button>').join('')}</div><p id="result"></p><button class="yellow">확인 목록에 추가</button>`
  $('amount').required=true
  const factor=()=>+$('amount').value*$('percent').value/100
  const kcal=()=>factor()*(row?row[3]/100:1)
- form.oninput=()=>{$('result').textContent='섭취 예정 기록 · '+fmt(kcal())+' kcal'}
+ form.oninput=()=>{$('result').textContent=(row?row[3]+' × '+Number(factor().toFixed(3))+' ÷ 100 = ':'섭취 예정 기록 · ')+fmt(kcal())+' kcal'}
  form.querySelectorAll('[type=button]').forEach(b=>b.onclick=()=>{$('percent').value=parseInt(b.textContent);form.oninput()})
  form.oninput();form.scrollIntoView({block:'center'})
  form.onsubmit=ev=>{ev.preventDefault();if(!row&&!$('name').value.trim())return
- cart.push({name:row?row[0]||row[1]:$('name').value.trim(),info:row?factor().toFixed(1)+'g · FDC '+row[2]:'직접 입력 '+$('percent').value+'%',k:kcal(),mac:row?row.slice(4).map(v=>v==null?null:v*factor()/100):null})
+ cart.push({name:row?row[0]||row[1]:$('name').value.trim(),info:row?factor().toFixed(1)+unit+' · '+source+row[2]:'직접 입력 '+$('percent').value+'%',k:kcal(),mac:row?row.slice(4,11).map(v=>v==null?null:v*factor()/100):null})
  render();$('basket').scrollIntoView()}
  }
  function find(name=''){
@@ -68,9 +68,14 @@ function health(){
  $('manual').onclick=()=>edit(null,$('q').value)
  $('q').oninput=()=>{
  const norm=x=>x.toLowerCase().replace(/\s/g,'')
- const q=norm($('q').value),rows=foods.filter(r=>norm(r[0]+' '+r[1]).includes(q)).slice(0,40)
+ const q=norm($('q').value),rows=[...koreanFoods,...foods].filter(r=>norm(r[0]+' '+r[1]).includes(q))
+ if(q)rows.sort((a,b)=>Number(norm(b[0])===q)-Number(norm(a[0])===q)||a[0].length-b[0].length)
  $('hits').innerHTML=rows.length?'':'일치하는 음식이 없어요. 다른 이름이나 영문으로 검색하거나 직접 입력해 주세요.'
- rows.forEach(r=>{const b=document.createElement('button');b.textContent=(r[0]?r[0]+' · ':'')+r[1]+' · '+r[3]+' kcal';b.onclick=()=>edit(r);$('hits').append(b)})
+ let shown=0
+ function moreResults(){
+ rows.slice(shown,shown+40).forEach(r=>{const b=document.createElement('button');b.textContent=(r[0]?r[0]+' · ':'')+r[1]+' · ' +r[3]+' kcal / 100'+(r[11]||'g');b.onclick=()=>edit(r);$('hits').append(b)})
+ shown+=40;if(shown<rows.length){const next=document.createElement('button');next.textContent='더 보기 · 총 '+rows.length+'건';next.onclick=()=>{next.remove();moreResults()};$('hits').append(next)}
+ } moreResults()
  if(!rows.length){const b=document.createElement('button');b.textContent='이 이름으로 직접 입력';b.onclick=$('manual').onclick;$('hits').append(b)}
  }
  $('camera').onclick=()=>$('take').click();$('gallery').onclick=()=>$('pick').click()
