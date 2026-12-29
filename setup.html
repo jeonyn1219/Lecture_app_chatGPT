@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>교수자 설정</title><link rel="stylesheet" href="./style.css"><main>
+<h1>교수자 설정</h1><article>개인 PC에서만 열어 주세요. 여기서 만든 파일을 저장소에 직접 넣어야 적용됩니다. 비밀번호는 저장하거나 전송하지 않습니다.</article>
+<form><label>GitHub 사용자 이름 (저장소 주소에서 github.com/ 뒤의 이름)<input id="user" value="jeonyn1219" pattern="[A-Za-z0-9\-]+" placeholder="GitHub 이름"></label>
+<label>저장소 이름<input id="repo" required pattern="[A-Za-z0-9_\.\-]+" value="Lecture_app_chatGPT"></label>
+<label>새 교수자 비밀번호 (12자 이상)<input type="password" required minlength="12" autocomplete="new-password"></label>
+<label>한 번 더 입력<input type="password" required autocomplete="new-password"></label>
+<button class="yellow">설정된 index.html 내려받기</button></form><p role="status"></p></main>
+<script src="./js/key.js"></script>
+<script>
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const [u,r,x,y]=e.target.querySelectorAll('input')
+ if(x.value!==y.value)return alert('두 비밀번호가 다릅니다.')
+ const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)))
+ const value=await verifyValue(x.value,salt)
+ const output="<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>나의 강의실<\/title>\n<meta name=\"description\" content=\"수업이 즐거워지는 나만의 학습 공간에서 레벨 업!\">\n<meta property=\"og:title\" content=\"나의 강의실\"><meta property=\"og:description\" content=\"수업이 즐거워지는 나만의 학습 공간에서 레벨 업!\">\n<meta property=\"og:image\" content=\"./img/og.png\"><meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"apple-mobile-web-app-title\" content=\"나의 강의실\"><meta name=\"theme-color\" content=\"#EEF4FF\">\n<link rel=\"apple-touch-icon\" href=\"./img/apple.png\"><link rel=\"icon\" href=\"./img/192.png\">\n<link rel=\"manifest\" href=\"./manifest.webmanifest\"><link rel=\"stylesheet\" href=\"./style.css\">\n<body><main><\/main><dialog><\/dialog>\n<script>const lock=null<\/script>\n<script src=\"./js/config.js\"><\/script><script src=\"./js/avatar.js\"><\/script><script src=\"./js/key.js\"><\/script><script src=\"./js/app.js\"><\/script><\/body><\/html>\n".replace('const lock=null','const lock='+JSON.stringify({salt,value})).replace('./img/og.png',u.value?'https://'+u.value+'.github.io/'+r.value+'/img/og.png':'./img/og.png')
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([output],{type:'text/html;charset=utf-8'}));link.download='index.html';link.click()
+ x.value=y.value=''
+ document.querySelector('[role=status]').textContent='내려받은 파일을 index.html 이름으로 저장소의 기존 index.html 위에 덮어써 주세요.'
+}
+</script></html>
